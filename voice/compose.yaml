@@ -1,0 +1,20 @@
+# Local speech for Home Assistant. Ports are bound to 127.0.0.1, so only this Pi can use them.
+services:
+  whisper:
+    container_name: whisper
+    image: rhasspy/wyoming-whisper
+    command: --language en
+    ports:
+      - "127.0.0.1:10300:10300"
+    volumes:
+      - ./whisper-data:/data
+    restart: unless-stopped
+  piper:
+    container_name: piper
+    image: rhasspy/wyoming-piper
+    command: --voice en_US-lessac-medium
+    ports:
+      - "127.0.0.1:10200:10200"
+    volumes:
+      - ./piper-data:/data
+    restart: unless-stopped

@@ -1,0 +1,25 @@
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    restart: unless-stopped
+    # Listens on every address of the Pi (LAN and Tailscale), per the Pi-hole docs.
+    # Needs the systemd-resolved stub listener off:
+    # /etc/systemd/resolved.conf.d/no-stub.conf
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "80:80/tcp"
+      - "443:443/tcp"
+    # Used by the container itself, so it never depends on its own DNS.
+    dns:
+      - 1.1.1.1
+    environment:
+      TZ: America/New_York
+      FTLCONF_dns_upstreams: "1.1.1.1;1.0.0.1"
+      # Needed behind Docker bridge networking. Do not forward port 53 on the router.
+      FTLCONF_dns_listeningMode: "ALL"
+      # The host already keeps its own time.
+      FTLCONF_ntp_sync_active: "false"
+    volumes:
+      - ./etc-pihole:/etc/pihole

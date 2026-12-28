@@ -1,0 +1,29 @@
+services:
+  kindle-display:
+    container_name: kindle-display
+    image: sibbl/hass-lovelace-kindle-screensaver:latest
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./output:/output
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      TZ: America/New_York
+      HA_BASE_URL: ${HA_BASE_URL}
+      HA_SCREENSHOT_URL: /kindle-display/0?kiosk
+      HA_ACCESS_TOKEN: ${HA_ACCESS_TOKEN:?Add your token to .env}
+      CRON_JOB: "* * * * *"
+      RENDERING_TIMEOUT: "60000"
+      RENDERING_DELAY: "2000"
+      RENDERING_SCREEN_WIDTH: "1072"
+      RENDERING_SCREEN_HEIGHT: "1448"
+      SCALING: "1.75"
+      ROTATION: "90"
+      BLACK_LEVEL: "45%"
+      GRAYSCALE_DEPTH: "8"
+      PREFERS_COLOR_SCHEME: light
+      LANGUAGE: en
+      OUTPUT_PATH: /output/cover
+      HA_SCREENSHOT_URL_2: ${HA_SCREENSHOT_URL_2}
+      OUTPUT_PATH_2: ${OUTPUT_PATH_2}

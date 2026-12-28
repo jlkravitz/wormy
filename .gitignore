@@ -1,0 +1,12 @@
+# This repo is public. Secrets and data stay on the Pi, outside the checkout.
+.ha-token
+.env
+*.env
+.playwright-mcp/
+.claude/
+.DS_Store
+secrets.yaml
+*.db
+*.pem
+*.key
+*.bak*

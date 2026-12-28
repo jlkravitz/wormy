@@ -1,0 +1,10 @@
+[Unit]
+Description=msgvault archive server and scheduled sync
+
+[Service]
+ExecStart=%h/.local/bin/msgvault serve
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

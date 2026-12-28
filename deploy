@@ -1,0 +1,11 @@
+#!/bin/bash
+# Runs on the Mac: deploys what is on GitHub to the Pi. Usage: ./deploy
+set -euo pipefail
+cd "$(dirname "$0")"
+git fetch -q
+if [ -n "$(git status --porcelain)" ] || [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+  echo "Commit and push (or pull) first: this copy doesn't match GitHub."
+  git status -sb
+  exit 1
+fi
+ssh -t wormy 'cd ~/wormy && git pull --ff-only && ./install.sh'

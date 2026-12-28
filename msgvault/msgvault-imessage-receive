@@ -1,0 +1,19 @@
+#!/bin/bash
+# Receives a tar (chat.db + recent attachments) on stdin and imports the last 7 days into msgvault.
+set -euo pipefail; umask 077
+D=$HOME/.cache/msgvault-imessage; exec 9>"$HOME/.cache/msgvault-imessage.lock"; flock -n 9 || { echo "already running"; exit 1; }
+rm -rf "$D"; mkdir -p "$D"; trap 'rm -rf "$D"' EXIT
+tar -x -C "$D" --no-same-owner -f -
+[ -s "$D/chat.db" ] || { echo "no chat.db received"; exit 1; }
+python3 - "$D/contacts.vcf" <<'P'
+import sqlite3,os,sys
+c=sqlite3.connect("file:"+os.path.expanduser("~/.msgvault/msgvault.db")+"?mode=ro",uri=True)
+esc=lambda s:s.replace("\\","\\\\").replace("\n"," ").replace(";","\\;").replace(",","\\,")
+n=0
+with open(sys.argv[1],"w") as f:
+    for name,ph,em in c.execute("select p.display_name,a.phone_number,a.email_address from persons p join person_participants x on x.person_id=p.id join participants a on a.id=x.participant_id where trim(coalesce(p.display_name,''))<>''"):
+        if ph or em: f.write("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:%s\r\n%s%sEND:VCARD\r\n"%(esc(name),f"TEL:{ph}\r\n" if ph else "",f"EMAIL:{em}\r\n" if em else "")); n+=1
+print("contact names available:",n)
+P
+"$HOME/.local/bin/msgvault" import imessage --db-path "$D/chat.db" --messages-root "$D" --contacts "$D/contacts.vcf" --after "$(date -d '7 days ago' +%F)" 2>&1 | tr '\r' '\n' | grep -vE 'level=INFO|sql .*slow|^  [a-z_]+\.\.\.' | tail -25
+exit "${PIPESTATUS[0]}"
