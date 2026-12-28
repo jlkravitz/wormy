@@ -29,7 +29,7 @@ systemctl --user daemon-reload
 # System files are copied, not linked, so only root can change the live ones.
 host() { # host REPO_FILE LIVE_PATH COMMAND_IF_CHANGED...
   local src="$repo/host/$1" dst="$2"; shift 2
-  sudo cmp -s "$src" "$dst" && return
+  cmp -s "$src" "$dst" && return
   sudo install -D -m 644 -o root -g root "$src" "$dst"
   echo "updated $dst"
   sudo "$@"
