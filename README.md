@@ -22,6 +22,23 @@ Edit on the Mac, commit, push, then:
 It pulls on the Pi and restarts only what changed. It asks for the Pi's sudo password.
 Don't edit these files on the Pi.
 
+## Kindle plugin
+
+The Kindle runs [TRMNL's KOReader plugin](https://github.com/usetrmnl/trmnl-koreader)
+with local edits, saved in `kindle-display/trmnl-plugin.patch`. They download a new image
+every time, report the battery to Home Assistant, and turn notifications off by default.
+`./deploy` doesn't touch the Kindle. Updating the plugin erases the edits, so reapply them:
+
+    git clone https://github.com/usetrmnl/trmnl-koreader.git
+    cd trmnl-koreader
+    git checkout 3373d58    # the version the patch was made for
+    git apply ~/Documents/wormy/kindle-display/trmnl-plugin.patch
+
+Close KOReader, plug the Kindle into the Mac, and copy `trmnl.koplugin/main.lua` to
+`koreader/plugins/trmnl.koplugin/` on it. In the plugin's settings, Base URL must be
+`http://PI_ADDRESS:8123/local`. Battery reports go to the `kindle_battery` webhook
+automation in Home Assistant.
+
 ## Not in this repo
 
 This repo is public, so these stay only on the Pi and need their own backup:

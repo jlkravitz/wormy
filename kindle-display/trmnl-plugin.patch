@@ -1,0 +1,46 @@
+Local edits to TRMNL's KOReader plugin, based on commit 3373d58 of
+https://github.com/usetrmnl/trmnl-koreader. See the README to apply.
+
+diff --git a/trmnl.koplugin/main.lua b/trmnl.koplugin/main.lua
+index fcb834c..41c8613 100644
+--- a/trmnl.koplugin/main.lua
++++ b/trmnl.koplugin/main.lua
+@@ -96,7 +96,7 @@ TrmnlDisplay.default_settings = {
+     base_url = "https://trmnl.app",
+     refresh_interval = 1800,
+     refresh_type = "ui",
+-    show_notifications = true,
++    show_notifications = false,
+     mac_header_name = nil,  -- Header name for MAC address (configurable for BYOS)
+     mac_address = nil,  -- Manual MAC address override (nil = auto-detect)
+     tap_navigation = false,  -- Tap left/right half to ask the server for the previous/next screen
+@@ -421,6 +421,20 @@ function TrmnlDisplay:fetchScreenMetadata(special_function)
+         return nil, "The server's response is not JSON: check the base URL"
+     end
+ 
++    -- Local edit: tell Home Assistant the battery level, so it can send a low-battery alert.
++    -- Never let a failure here stop the dashboard from updating.
++    local webhook_url, is_home_assistant = self.settings.base_url:gsub("/local/?$", "/api/webhook/kindle_battery")
++    if is_home_assistant == 1 and Device:hasBattery() then
++        socketutil:set_timeout(3, 5)
++        local posted, _, status = pcall(httpx.request, {
++            url = webhook_url .. "?battery=" .. percent_charged,
++            method = "POST",
++            headers = { ["content-length"] = "0" },
++        })
++        socketutil:reset_timeout()
++        logger.dbg("TRMNL: Battery report:", posted, status)
++    end
++
+     return response
+ end
+ 
+@@ -759,7 +773,7 @@ Automatically deletes old image file to prevent accumulation.
+ @treturn string|nil Path to image file, or nil on download failure
+ ]]
+ function TrmnlDisplay:downloadImageIfNeeded(response)
+-    local filename = response.filename or self.CONSTANTS.FILES.DEFAULT_IMAGE
++    local filename = "dash-" .. os.time() .. ".png"
+     if not filename:match("%.png$") then
+         filename = filename .. ".png"
+     end
