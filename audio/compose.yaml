@@ -11,7 +11,11 @@ services:
     network_mode: host
     cap_add:
       - SYS_NICE
-    command: -a "Living Room Speakers" -- -d hw:USB
+    depends_on:
+      - mosquitto
+    configs:
+      - source: shairport-sync
+        target: /etc/shairport-sync.conf
     environment:
       ENABLE_AVAHI: "0" # use the Pi's own Avahi
     # Ubuntu's AppArmor rules block containers from the Pi's Avahi otherwise.
@@ -24,6 +28,18 @@ services:
     # With the /dev/snd mount, lets the DAC be unplugged and plugged back in.
     device_cgroup_rules:
       - "c 116:* rmw"
+
+  # Lets Home Assistant end an AirPlay session: publish "disconnect" to
+  # living_room_speakers/remote. Only this Pi can connect, so it has no password.
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"
+    configs:
+      - source: mosquitto
+        target: /mosquitto/config/mosquitto.conf
 
   # Speaker for Music Assistant.
   squeezelite:
@@ -44,3 +60,20 @@ services:
       - /dev/snd:/dev/snd
     device_cgroup_rules:
       - "c 116:* rmw"
+
+configs:
+  shairport-sync:
+    content: |
+      general = { name = "Living Room Speakers"; };
+      alsa = { output_device = "hw:USB"; };
+      mqtt = {
+        enabled = "yes";
+        hostname = "127.0.0.1";
+        port = 1883;
+        topic = "living_room_speakers";
+        enable_remote = "yes";
+      };
+  mosquitto:
+    content: |
+      listener 1883
+      allow_anonymous true

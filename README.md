@@ -32,6 +32,10 @@ Both show up as "Living Room Speakers":
   Apple Home to use it with Siri.
 - Music Assistant plays to `squeezelite`.
 
+Only one can play at a time. Home Assistant can end an AirPlay session through `mosquitto`,
+an MQTT broker that only the Pi can reach: publish `disconnect` to
+`living_room_speakers/remote`.
+
 In Music Assistant, under Settings > Players > Player support, Squeezelite must be on and
 AirPlay must be off, because it uses the ports `shairport-sync` needs.
 
