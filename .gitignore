@@ -1,5 +1,6 @@
 # This repo is public. Secrets and data stay on the Pi, outside the checkout.
 .ha-token
+.ma-token
 .env
 *.env
 .playwright-mcp/
