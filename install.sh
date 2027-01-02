@@ -3,7 +3,7 @@
 # Safe to re-run. Usage: ./install.sh [--links-only]
 set -euo pipefail
 repo=$(cd "$(dirname "$0")" && pwd)
-services=(homeassistant kindle-display music-assistant pihole voice)
+services=(audio homeassistant kindle-display music-assistant pihole voice)
 
 link() { # link REPO_FILE LIVE_PATH
   local src="$repo/$1" dst="$2"

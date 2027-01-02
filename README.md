@@ -5,6 +5,7 @@ the Pi are symlinks into its checkout at `~/wormy`.
 
 | Folder | What it runs |
 | --- | --- |
+| `audio` | AirPlay and Music Assistant playback to the living room speakers |
 | `homeassistant` | Home Assistant |
 | `kindle-display` | Renders Home Assistant dashboards to images for Kindles |
 | `music-assistant` | Music Assistant |
@@ -21,6 +22,18 @@ Edit on the Mac, commit, push, then:
 
 It pulls on the Pi and restarts only what changed. It asks for the Pi's sudo password.
 Don't edit these files on the Pi.
+
+## Speakers
+
+The Pi plays through a USB DAC, wired to the living room speakers.
+Both show up as "Living Room Speakers":
+
+- AirPlay from an iPhone or Mac goes to `shairport-sync`.
+- Music Assistant plays to `squeezelite`. This needs Squeezelite turned on in Music
+  Assistant under Settings > Players > Player support.
+
+For Spotify's speaker list, use Music Assistant's Spotify Connect plugin. Don't add
+Raspotify: Spotify is phasing out the unofficial method it uses.
 
 ## Kindle plugin
 

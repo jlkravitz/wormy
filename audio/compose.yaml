@@ -1,0 +1,46 @@
+# Plays music through the USB DAC (sound card "USB"), which feeds the
+# living room speakers. Only one of these can use it at a time; each lets go when it stops.
+services:
+  # AirPlay speaker for iPhones and Macs.
+  shairport-sync:
+    container_name: shairport-sync
+    # Classic AirPlay: AirPlay 2 needs ports 319 and 320, which Music Assistant uses.
+    image: mikebrady/shairport-sync:classic
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - SYS_NICE
+    # Port 5100 because kindle-display has the default, 5000.
+    command: -a "Living Room Speakers" -p 5100 -- -d hw:USB
+    environment:
+      ENABLE_AVAHI: "0" # use the Pi's own Avahi
+    # Ubuntu's AppArmor rules block containers from the Pi's Avahi otherwise.
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - /run/dbus:/var/run/dbus
+      - /run/avahi-daemon:/var/run/avahi-daemon
+      - /dev/snd:/dev/snd
+    # With the /dev/snd mount, lets the DAC be unplugged and plugged back in.
+    device_cgroup_rules:
+      - "c 116:* rmw"
+
+  # Speaker for Music Assistant.
+  squeezelite:
+    container_name: squeezelite
+    image: giof71/squeezelite:latest-alsa
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      SQUEEZELITE_NAME: Living Room Speakers
+      SQUEEZELITE_SERVER_PORT: 127.0.0.1:3483
+      SQUEEZELITE_AUDIO_DEVICE: hw:USB
+      # Listed so it can start while AirPlay is using the DAC.
+      SQUEEZELITE_RATES: 44100-192000
+      # Made up, but must not change: Music Assistant knows the player by it.
+      SQUEEZELITE_MAC_ADDRESS: "02:00:00:00:2a:12"
+      SQUEEZELITE_TIMEOUT: "2" # seconds idle before letting go of the DAC
+    volumes:
+      - /dev/snd:/dev/snd
+    device_cgroup_rules:
+      - "c 116:* rmw"
