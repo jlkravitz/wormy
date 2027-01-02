@@ -7,6 +7,7 @@ x-shairport-sync-conf: &shairport-sync-conf |
   };
   alsa = {
     output_device = "hw:USB";
+    output_rate = 44100; // One rate for everything: the DAC can crackle when it changes.
     // Plays silence when idle, since the DAC pops when it wakes up.
     disable_standby_mode = "always";
     disable_standby_mode_default_rate = 44100;
