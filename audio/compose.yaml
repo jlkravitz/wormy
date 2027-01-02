@@ -4,14 +4,14 @@ services:
   # AirPlay speaker for iPhones and Macs.
   shairport-sync:
     container_name: shairport-sync
-    # Classic AirPlay: AirPlay 2 needs ports 319 and 320, which Music Assistant uses.
-    image: mikebrady/shairport-sync:classic
+    # AirPlay 2, so Siri and Apple Home can use it. It needs ports 319 and 320, so AirPlay
+    # must stay off in Music Assistant.
+    image: mikebrady/shairport-sync:latest
     restart: unless-stopped
     network_mode: host
     cap_add:
       - SYS_NICE
-    # Port 5100 because kindle-display has the default, 5000.
-    command: -a "Living Room Speakers" -p 5100 -- -d hw:USB
+    command: -a "Living Room Speakers" -- -d hw:USB
     environment:
       ENABLE_AVAHI: "0" # use the Pi's own Avahi
     # Ubuntu's AppArmor rules block containers from the Pi's Avahi otherwise.
