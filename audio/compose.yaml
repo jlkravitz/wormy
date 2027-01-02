@@ -87,7 +87,12 @@ configs:
   shairport-sync:
     content: |
       general = { name = "Living Room Speakers"; };
-      alsa = { output_device = "speakers"; };
+      alsa = {
+        output_device = "speakers";
+        // Plays silence when idle, since the DAC pops when it wakes up.
+        disable_standby_mode = "always";
+        disable_standby_mode_default_rate = 44100;
+      };
       mqtt = {
         enabled = "yes";
         hostname = "127.0.0.1";
