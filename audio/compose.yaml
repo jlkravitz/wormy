@@ -1,4 +1,17 @@
 # Plays music through the USB DAC (sound card "USB"), which feeds the living room speakers.
+x-shairport-sync-conf: &shairport-sync-conf |
+  general = {
+    name = "Living Room Speakers";
+    // Otherwise it can change on reboot, and Apple Home and Music Assistant lose the speaker.
+    airplay_device_id = ${AIRPLAY_DEVICE_ID:?Set it in .env}L;
+  };
+  alsa = {
+    output_device = "hw:USB";
+    // Plays silence when idle, since the DAC pops when it wakes up.
+    disable_standby_mode = "always";
+    disable_standby_mode_default_rate = 44100;
+  };
+
 services:
   # AirPlay 2 speaker for iPhones, Macs, Siri and Music Assistant.
   shairport-sync:
@@ -11,6 +24,9 @@ services:
     configs:
       - source: shairport-sync
         target: /etc/shairport-sync.conf
+    # Docker Compose only notices a config change if it also appears here.
+    labels:
+      shairport-sync.conf: *shairport-sync-conf
     environment:
       ENABLE_AVAHI: "0" # use the Pi's own Avahi
     # Ubuntu's AppArmor rules block containers from the Pi's Avahi otherwise.
@@ -26,15 +42,4 @@ services:
 
 configs:
   shairport-sync:
-    content: |
-      general = {
-        name = "Living Room Speakers";
-        // Otherwise it can change on reboot, and Apple Home and Music Assistant lose the speaker.
-        airplay_device_id = ${AIRPLAY_DEVICE_ID:?Set it in .env}L;
-      };
-      alsa = {
-        output_device = "hw:USB";
-        // Plays silence when idle, since the DAC pops when it wakes up.
-        disable_standby_mode = "always";
-        disable_standby_mode_default_rate = 44100;
-      };
+    content: *shairport-sync-conf
