@@ -1,25 +1,16 @@
-# Plays music through the USB DAC (sound card "USB"), which feeds the
-# living room speakers. Both players share it through ALSA's mixer, set up in asound.conf
-# below. That needs "ipc: host".
+# Plays music through the USB DAC (sound card "USB"), which feeds the living room speakers.
 services:
-  # AirPlay speaker for iPhones and Macs.
+  # AirPlay 2 speaker for iPhones, Macs, Siri and Music Assistant.
   shairport-sync:
     container_name: shairport-sync
-    # AirPlay 2, so Siri and Apple Home can use it. It needs ports 319 and 320, so AirPlay
-    # must stay off in Music Assistant.
     image: mikebrady/shairport-sync:latest
     restart: unless-stopped
     network_mode: host
-    ipc: host
     cap_add:
       - SYS_NICE
-    depends_on:
-      - mosquitto
     configs:
       - source: shairport-sync
         target: /etc/shairport-sync.conf
-      - source: asound
-        target: /etc/asound.conf
     environment:
       ENABLE_AVAHI: "0" # use the Pi's own Avahi
     # Ubuntu's AppArmor rules block containers from the Pi's Avahi otherwise.
@@ -33,74 +24,13 @@ services:
     device_cgroup_rules:
       - "c 116:* rmw"
 
-  # Lets Home Assistant pause AirPlay: publish "pause" to living_room_speakers/remote.
-  # Only this Pi can connect, so it has no password.
-  mosquitto:
-    container_name: mosquitto
-    image: eclipse-mosquitto:2
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:1883:1883"
-    configs:
-      - source: mosquitto
-        target: /mosquitto/config/mosquitto.conf
-
-  # Speaker for Music Assistant.
-  squeezelite:
-    container_name: squeezelite
-    image: giof71/squeezelite:latest-alsa
-    restart: unless-stopped
-    network_mode: host
-    ipc: host
-    configs:
-      - source: asound
-        target: /etc/asound.conf
-    environment:
-      SQUEEZELITE_NAME: Living Room Speakers
-      SQUEEZELITE_SERVER_PORT: 127.0.0.1:3483
-      SQUEEZELITE_AUDIO_DEVICE: speakers
-      SQUEEZELITE_RATES: "44100" # the mixer's rate
-      # Made up, but must not change: Music Assistant knows the player by it.
-      SQUEEZELITE_MAC_ADDRESS: "02:00:00:00:2a:12"
-      SQUEEZELITE_TIMEOUT: "2" # seconds idle before letting go of the DAC
-    volumes:
-      - /dev/snd:/dev/snd
-    device_cgroup_rules:
-      - "c 116:* rmw"
-
 configs:
-  asound:
-    content: |
-      pcm.speakers {
-        type dmix
-        ipc_key 52310
-        ipc_perm 0666
-        slave {
-          pcm "hw:USB"
-          format S32_LE
-          rate 44100
-          channels 2
-          period_size 1024
-          buffer_size 8192
-        }
-      }
   shairport-sync:
     content: |
       general = { name = "Living Room Speakers"; };
       alsa = {
-        output_device = "speakers";
+        output_device = "hw:USB";
         // Plays silence when idle, since the DAC pops when it wakes up.
         disable_standby_mode = "always";
         disable_standby_mode_default_rate = 44100;
       };
-      mqtt = {
-        enabled = "yes";
-        hostname = "127.0.0.1";
-        port = 1883;
-        topic = "living_room_speakers";
-        enable_remote = "yes";
-      };
-  mosquitto:
-    content: |
-      listener 1883
-      allow_anonymous true

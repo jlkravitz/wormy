@@ -25,23 +25,18 @@ Don't edit these files on the Pi.
 
 ## Speakers
 
-The Pi plays through a USB DAC, wired to the living room speakers.
-Both show up as "Living Room Speakers":
+The Pi plays through a USB DAC, wired to the living room speakers. `shairport-sync` makes it
+an AirPlay 2 speaker, and everything goes through that:
 
-- AirPlay 2 from an iPhone or Mac goes to `shairport-sync`. Add it to the Living Room in
-  Apple Home to use it with Siri.
-- Music Assistant plays to `squeezelite`.
+- iPhones and Macs AirPlay to it. Add it to the Living Room in Apple Home to use it with Siri.
+- Music Assistant also plays to it over AirPlay, so AirPlay must be on under Settings >
+  Players > Player support. Its Spotify Connect plugin puts it in Spotify's speaker list.
 
-They share the DAC, so both can play at once. Home Assistant can pause AirPlay through
-`mosquitto`, an MQTT broker that only the Pi can reach: publish `pause` to
-`living_room_speakers/remote`. Don't publish `disconnect`: it freezes `shairport-sync` 5.9
-until it is restarted.
+`shairport-sync` must start before Music Assistant, because both want UDP ports 319 and 320.
+It normally does. If AirPlay stops working, stop Music Assistant, restart `shairport-sync`,
+then start Music Assistant.
 
-In Music Assistant, under Settings > Players > Player support, Squeezelite must be on and
-AirPlay must be off, because it uses the ports `shairport-sync` needs.
-
-For Spotify's speaker list, use Music Assistant's Spotify Connect plugin with
-`squeezelite`. Don't add Raspotify: Spotify is phasing out the unofficial method it uses.
+Don't add Raspotify: Spotify is phasing out the unofficial method it uses.
 
 ## Kindle plugin
 
