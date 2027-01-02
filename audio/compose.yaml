@@ -27,7 +27,11 @@ services:
 configs:
   shairport-sync:
     content: |
-      general = { name = "Living Room Speakers"; };
+      general = {
+        name = "Living Room Speakers";
+        // Otherwise it can change on reboot, and Apple Home and Music Assistant lose the speaker.
+        airplay_device_id = ${AIRPLAY_DEVICE_ID:?Set it in .env}L;
+      };
       alsa = {
         output_device = "hw:USB";
         // Plays silence when idle, since the DAC pops when it wakes up.

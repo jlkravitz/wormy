@@ -59,7 +59,8 @@ automation in Home Assistant.
 
 This repo is public, so these stay only on the Pi and need their own backup:
 
-- `~/kindle-display/.env` (see `kindle-display/.env.example`)
+- `~/audio/.env` and `~/kindle-display/.env` (see the `.env.example` next to each
+  `compose.yaml`)
 - `~/.msgvault/`: config, credentials and the archive
 - `~/homeassistant/config/`: everything edited in the Home Assistant UI, including
   automations, scenes and dashboards. They reveal location and daily routine.
